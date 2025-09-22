@@ -1,33 +1,51 @@
 import React, { useState } from "react";
-import { web3, contract } from "../utils/web3";
+import { account, sendSignedTransaction } from "../utils/web3";
 
 function TransferOwnership() {
   const [assetId, setAssetId] = useState("");
   const [newOwner, setNewOwner] = useState("");
-  const [account, setAccount] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const transferOwnership = async () => {
     if (!assetId || !newOwner) {
       alert("Enter Asset ID and New Owner Address!");
       return;
     }
+    setLoading(true);
     try {
-      const accounts = await web3.eth.getAccounts();
-      setAccount(accounts[0]);
-      await contract.methods.transferOwnership(assetId, newOwner).send({ from: accounts[0], gas: 3000000 });
+      await sendSignedTransaction("transferOwnership", assetId, newOwner);
       alert("Ownership Transferred Successfully!");
     } catch (error) {
       console.error("Error:", error);
       alert("Transaction failed!");
     }
+    setLoading(false);
   };
 
   return (
     <div className="container mt-5">
       <h2>Transfer Ownership</h2>
-      <input type="text" className="form-control mb-2" placeholder="Asset ID" onChange={(e) => setAssetId(e.target.value)} />
-      <input type="text" className="form-control mb-2" placeholder="New Owner Address" onChange={(e) => setNewOwner(e.target.value)} />
-      <button className="btn btn-success" onClick={transferOwnership}>Transfer Ownership</button>
+      <input
+        type="text"
+        className="form-control mb-2"
+        placeholder="Asset ID"
+        onChange={(e) => setAssetId(e.target.value)}
+        disabled={loading}
+      />
+      <input
+        type="text"
+        className="form-control mb-2"
+        placeholder="New Owner Address"
+        onChange={(e) => setNewOwner(e.target.value)}
+        disabled={loading}
+      />
+      <button
+        className="btn btn-success"
+        onClick={transferOwnership}
+        disabled={loading}
+      >
+        {loading ? "Transferring..." : "Transfer Ownership"}
+      </button>
     </div>
   );
 }

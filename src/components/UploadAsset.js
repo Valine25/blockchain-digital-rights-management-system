@@ -1,63 +1,21 @@
-// import React, { useState } from "react";
-// import axios from "axios";
-
-// function UploadAsset() {
-//   const [file, setFile] = useState(null);
-//   const [ipfsHash, setIpfsHash] = useState("");
-
-//   const uploadToIPFS = async () => {
-//     if (!file) {
-//       alert("Please select a file to upload!");
-//       return;
-//     }
-
-//     const formData = new FormData();
-//     formData.append("file", file);
-
-//     const pinataApiKey = "8b22a4cc90e2fbac9668";
-//     const pinataSecretApiKey = "fc038409515d3dc9353099cacdd98d778f7b32bf2ce938bc1c4ae1023818bd43";
-
-//     try {
-//       const response = await axios.post("https://api.pinata.cloud/pinning/pinFileToIPFS", formData, {
-//         headers: {
-//           "Content-Type": "multipart/form-data",
-//           "pinata_api_key": pinataApiKey,
-//           "pinata_secret_api_key": pinataSecretApiKey,
-//         },
-//       });
-
-//       setIpfsHash(response.data.IpfsHash);
-//       alert(`File uploaded! IPFS Hash: ${response.data.IpfsHash}`);
-//     } catch (error) {
-//       console.error("IPFS upload error:", error);
-//       alert("Upload failed!");
-//     }
-//   };
-
-//   return (
-//     <div className="container mt-5">
-//       <h2>Upload File to IPFS</h2>
-//       <input type="file" className="form-control mb-2" onChange={(e) => setFile(e.target.files[0])} />
-//       <button className="btn btn-primary" onClick={uploadToIPFS}>Upload</button>
-//       {ipfsHash && <p className="mt-2">IPFS Hash: {ipfsHash}</p>}
-//     </div>
-//   );
-// }
-
-// export default UploadAsset;
-
-
 import React, { useState } from "react";
 import axios from "axios";
 
 const UploadAsset = ({ setIpfsHash }) => {
   const [file, setFile] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [uploadedHash, setUploadedHash] = useState("");
 
   const uploadToIPFS = async () => {
     if (!file) {
       alert("Please select a file to upload!");
       return;
     }
+
+    setLoading(true);
+    setError("");
+    setUploadedHash("");
 
     const formData = new FormData();
     formData.append("file", file);
@@ -71,19 +29,44 @@ const UploadAsset = ({ setIpfsHash }) => {
         },
       });
 
-      setIpfsHash(response.data.IpfsHash);
-      alert(`Uploaded to IPFS!\nHash: ${response.data.IpfsHash}`);
+      const hash = response.data.IpfsHash;
+      setIpfsHash(hash);
+      setUploadedHash(hash);
     } catch (error) {
       console.error("IPFS upload error:", error);
-      alert("Upload failed!");
+      setError("Upload failed. Please try again.");
     }
+
+    setLoading(false);
   };
 
   return (
     <div className="container mt-3">
       <h2>Upload File to IPFS</h2>
-      <input type="file" className="form-control mb-2" onChange={(e) => setFile(e.target.files[0])} />
-      <button className="btn btn-secondary" onClick={uploadToIPFS}>Upload</button>
+      <input
+        type="file"
+        className="form-control mb-2"
+        onChange={(e) => setFile(e.target.files[0])}
+        disabled={loading}
+      />
+      <button className="btn btn-secondary" onClick={uploadToIPFS} disabled={loading}>
+        {loading ? "Uploading..." : "Upload"}
+      </button>
+
+      {uploadedHash && (
+        <p className="mt-2">
+          Uploaded! IPFS Hash:{" "}
+          <a
+            href={`https://ipfs.io/ipfs/${uploadedHash}`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {uploadedHash}
+          </a>
+        </p>
+      )}
+
+      {error && <p className="text-danger mt-2">{error}</p>}
     </div>
   );
 };

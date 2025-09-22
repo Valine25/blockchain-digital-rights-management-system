@@ -1,0 +1,7 @@
+ganache --chain.networkId 5777 --chain.chainId 5777
+
+truffle migrate --reset --network development
+
+
+npm install
+npm start
